@@ -16,8 +16,9 @@ labels: bug
 
 ## Environment
 
-- macOS version:
-- Pipeline Tracer commit or install date:
-- `glab version`:
+- OS and version (macOS or Windows):
+- Pipeline Tracer version, commit, or install date:
+- `glab version` (if the bug involves GitLab):
+- `gh version` (if the bug involves GitHub):
 
 Do not paste tokens, job logs, or private project names if they are not needed to explain the bug.
