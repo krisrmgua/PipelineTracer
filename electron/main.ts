@@ -344,7 +344,7 @@ async function boot(): Promise<void> {
   if (isMac) app.dock?.hide();
   store = new Store();
   controller = new Controller(store, broadcast);
-  updates = new UpdateChecker("krisrmgua", "GitLabTracer", () => app.getVersion(), broadcast);
+  updates = new UpdateChecker("krisrmgua", "PipelineTracer", () => app.getVersion(), broadcast);
   applyLoginItem(store.prefs);
 
   tray = new Tray(await trayImage(0, 0, 0));
