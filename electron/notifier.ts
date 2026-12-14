@@ -86,9 +86,6 @@ async function sendViaSwiftPreview(): Promise<PreviewResult | null> {
           "Enable Pipeline Tracer in System Settings → Notifications, then try again.",
       };
     }
-    if ((stdout || "").includes("queued") || (stdout || "").includes("preview")) {
-      return { ok: true, message: "Test notification sent." };
-    }
     return { ok: true, message: "Test notification sent." };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

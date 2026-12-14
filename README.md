@@ -330,7 +330,7 @@ npm start        # build, then run Electron against dist/
 | `electron/icons.ts`, `png.ts` | Tray ring and app icon, drawn in code |
 | `electron/selfcheck.ts` | `npm run check` |
 | `src/ui/` | Panel HTML, CSS, TypeScript |
-| `scripts/` | `install.sh`, `install.ps1`, `make-icon.cjs` |
+| `scripts/` | `install.sh`, `install.ps1`, `make-icon.cjs` (run with `npm run icons`; it renders `assets/icon.png`, which electron-builder converts to the `.icns` and `.ico` at packaging time). The Swift app's `menubar/Artwork/PipelineTracer.icns` is a separate, committed file. |
 | `menubar/` | Legacy Swift app |
 
 ## Legacy Swift app

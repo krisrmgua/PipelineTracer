@@ -89,8 +89,8 @@ export class UpdateChecker {
   }
 
   dismiss(): void {
-    if (this.latest) this.dismissed = this.latest.version;
     if (!this.latest) return;
+    this.dismissed = this.latest.version;
     this.latest = null;
     this.onChange();
   }
