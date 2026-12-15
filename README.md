@@ -349,6 +349,8 @@ Both apps install to `~/Applications/Pipeline Tracer.app` with the same bundle i
 
 The shipping version lives in `package.json` → `version`. Electron Builder embeds it, so the panel footer/header (`vX.Y.Z`) matches `app.getVersion()`.
 
+The app checks the repo's GitHub tags when it starts and then every hour. When a newer `vX.Y.Z` tag exists, a pill at the top of the panel offers to open it. Dismissing it hides it until the app restarts.
+
 **Do not bump the version in feature PRs.** Every merge to `main` runs [`.github/workflows/bump-version.yml`](.github/workflows/bump-version.yml), which:
 
 1. Bumps the **patch** (for example `0.3.9` → `0.3.10`)
