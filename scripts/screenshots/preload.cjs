@@ -16,6 +16,7 @@ const api = {
   openNotificationSettings: noOp, testNotification: noOp,
   merge: noOp, close: noOp, copy: noOp,
   jobs: async key => structuredClone(state.pipelines.find(p => `${p.host}:${p.projectID}:${p.id}` === key)?.jobs || []),
+  merged: async () => structuredClone(fixture.merged ?? null),
   log: async () => fixture.log,
   mrDetail: async key => {
     const request = state.mrs.find(m => (m.host === 'github' ? `github:${m.projectID}:${m.iid}` : `${m.projectID}:${m.iid}`) === key);
