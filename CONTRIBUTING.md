@@ -19,6 +19,6 @@ The app is Electron + TypeScript and targets macOS 13+ and Windows 10/11. A live
 
 Rules that both the panel and the main process use (status, grouping, parsing) belong in `electron/logic.ts`, which must not import Node or Electron so the panel can bundle it. Add a case to `electron/selfcheck.ts` when you change one.
 
-The legacy Swift app in `menubar/` still builds with `swift run PipelineTracer --self-check`.
+The Swift app in `menubar/` ships in the Mac package as the notification helper. It still builds with `swift run PipelineTracer --self-check`.
 
 User-facing behavior belongs in the README when install steps, CLI setup, or preferences change.

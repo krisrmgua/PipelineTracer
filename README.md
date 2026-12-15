@@ -4,7 +4,7 @@ Pipeline Tracer is a tray app for **macOS** and **Windows** that tracks your CI 
 
 The panel is a dark activity inbox. Failures stay at the top until a later pipeline for that same commit succeeds. Clicking away closes the panel. The next open returns to the overview unless you turn on **Reopen where I left off**.
 
-The app is built with Electron and TypeScript. The original Swift menu-bar app still lives in `menubar/` (see [Legacy Swift app](#legacy-swift-app)).
+The app is built with Electron and TypeScript. The original Swift menu-bar app still lives in `menubar/` (see [Mac notification helper](#mac-notification-helper-swift)).
 
 Pipeline Tracer reads data through two command-line tools you sign in to yourself:
 
@@ -331,11 +331,11 @@ npm start        # build, then run Electron against dist/
 | `electron/selfcheck.ts` | `npm run check` |
 | `src/ui/` | Panel HTML, CSS, TypeScript |
 | `scripts/` | `install.sh`, `install.ps1`, `make-icon.cjs` (run with `npm run icons`; it renders `assets/icon.png`, which electron-builder converts to the `.icns` and `.ico` at packaging time). The Swift app's `menubar/Artwork/PipelineTracer.icns` is a separate, committed file. |
-| `menubar/` | Legacy Swift app |
+| `menubar/` | Mac notification helper (the Swift app, shipped in the Mac package) |
 
-## Legacy Swift app
+## Mac notification helper (Swift)
 
-`menubar/` is the original macOS-only Swift Package Manager app. It still builds:
+`menubar/` is the original macOS-only Swift Package Manager app. It ships in the Mac package as the notification helper. It still builds:
 
 ```bash
 cd menubar
