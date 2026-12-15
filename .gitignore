@@ -11,3 +11,6 @@ release/
 assets/
 
 .DS_Store
+
+# Spotlight exclusion marker created by macOS
+.metadata_never_index
