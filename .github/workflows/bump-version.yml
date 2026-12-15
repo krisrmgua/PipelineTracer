@@ -21,7 +21,9 @@ jobs:
       github.event.head_commit != null &&
       !contains(github.event.head_commit.message, '[skip ci]') &&
       !startsWith(github.event.head_commit.message, 'chore: release')
-    runs-on: pipelinetracer-msi
+    # GitHub-hosted: this job needs no local tools. On the ARC pod, the job
+    # finished every step but was reported as failed, so it is kept off the pod.
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
