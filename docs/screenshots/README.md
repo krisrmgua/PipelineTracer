@@ -6,7 +6,7 @@ These are captures of `dist/index.html` built from the repository’s actual `sr
 
 No installed app or sign-in is needed, and the capture does not call GitLab or GitHub. Sample projects, accounts, jobs, and values are fictional. There are no AI-generated interface images.
 
-Captured from version **0.3.7**, source revision `0baa5eb`.
+Captured from version **0.3.48**, source revision `32fbbee`.
 
 
 ## Menu-bar icons and views

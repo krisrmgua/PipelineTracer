@@ -256,6 +256,7 @@ module.exports = {
         "project": "example/atlas",
         "url": "https://gitlab.com/example/atlas/-/merge_requests/42",
         "draft": false,
+        "canMerge": true,
         "mergeStatus": "mergeable",
         "pipelineStatus": "success",
         "updated": 1793807308428,
@@ -271,6 +272,7 @@ module.exports = {
         "project": "example/web",
         "url": "https://github.com/example/web/pull/18",
         "draft": false,
+        "canMerge": true,
         "mergeStatus": "ci_still_running",
         "pipelineStatus": "running",
         "updated": 1793807308428,
@@ -334,7 +336,7 @@ module.exports = {
       "startAtLogin": true
     },
     "platform": "darwin",
-    "version": "0.3.7",
+    "version": "0.3.48",
     "cli": {
       "glab": "/opt/homebrew/bin/glab",
       "gh": "/opt/homebrew/bin/gh"
@@ -429,13 +431,13 @@ module.exports = {
     {
       "name": "running-request",
       "caption": "Request with running checks and disabled merge action.",
-      "action": "document.querySelector(\"[data-act=\\\"confirm-cancel\\\"]\").click();document.querySelector(\"[data-act=\\\"mr\\\"][data-key=\\\"github:18:18\\\"]\").click();",
+      "action": "document.querySelector(\"[data-act=\\\"confirm-cancel\\\"]\").click();document.querySelector(\"[data-act=\\\"back\\\"]\").click();document.querySelector(\"[data-act=\\\"mr\\\"][data-key=\\\"github:18:18\\\"]\").click();",
       "expect": "Merge unavailable"
     },
     {
       "name": "draft-request",
       "caption": "Draft request workspace keeps merge disabled.",
-      "action": "document.querySelector(\"[data-act=\\\"mr\\\"][data-key=\\\"12:12\\\"]\").click();",
+      "action": "document.querySelector(\"[data-act=\\\"back\\\"]\").click();document.querySelector(\"[data-act=\\\"mr\\\"][data-key=\\\"12:12\\\"]\").click();",
       "expect": "Draft"
     },
     {
