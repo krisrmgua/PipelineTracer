@@ -359,7 +359,7 @@ The app checks the repo's GitHub tags when it starts and then every hour. When a
 
 The `[skip ci]` marker stops the bump job from looping on its own commit.
 
-The bump job runs on the self-hosted `pipelinetracer-msi` runner (an ARC scale set on the MSI laptop), not on GitHub-hosted runners. If it shows a failure after every step passed, check the runner pod before the release commit.
+The bump job runs on a GitHub-hosted `ubuntu-latest` runner. It moved off the self-hosted `pipelinetracer-msi` ARC pods after those pods reported the job as failed even though every step passed.
 
 
 ## License
