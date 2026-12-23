@@ -1,0 +1,29 @@
+# Runs the self-check suite and the full build on every pull request, so a broken
+# change can't reach main. Bot release PRs created with GITHUB_TOKEN do not get
+# workflow runs, so this only gates human PRs.
+name: pr-check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Self-check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
