@@ -79,10 +79,6 @@
   "overrides": {
     "minimatch": "^11.0.4"
   },
-  "allowScripts": {
-    "electron@45.2.3": true,
-    "esbuild@0.25.12": true
-  },
   "dependencies": {
     "@napi-rs/canvas": "^1.1.0"
   }
