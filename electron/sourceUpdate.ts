@@ -116,14 +116,16 @@ export class SourceUpdate {
     const logFile = path.join(this.dir, "build.log");
     const log = fs.openSync(logFile, "w", 0o600);
     try {
-      const code = await new Promise<number | null>((resolve, reject) => {
+      const exit = await new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve, reject) => {
         const child = this.build = spawn("/bin/bash", [this.script("update-build.sh"), this.options.source.url, version, work,
           this.options.source.commit], { cwd: this.dir, env: this.env(), stdio: ["ignore", log, log], detached: true });
         const timer = setTimeout(() => this.stop(), BUILD_TIMEOUT_MS);
         child.once("error", (error) => { clearTimeout(timer); reject(error); });
-        child.once("close", (status) => { clearTimeout(timer); resolve(status); });
+        child.once("close", (code, signal) => { clearTimeout(timer); resolve({ code, signal }); });
       });
-      if (code === 0) return;
+      if (exit.code === 0) return;
+      // Record how the build ended, so a build that dies without an UPDATE-ERROR line still leaves a trace in build.log.
+      fs.writeSync(log, `\nbuild ended: exit ${exit.code ?? "none"}${exit.signal ? `, signal ${exit.signal}` : ""}\n`);
     } finally {
       this.build = null;
       fs.closeSync(log);
