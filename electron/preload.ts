@@ -25,6 +25,7 @@ contextBridge.exposeInMainWorld("tracer", {
   hide: () => ipcRenderer.invoke("tracer:hide"),
   quit: () => ipcRenderer.invoke("tracer:quit"),
   dismissUpdate: () => ipcRenderer.invoke("tracer:dismissUpdate"),
+  installUpdate: () => ipcRenderer.invoke("tracer:installUpdate"),
   onState: (cb: (state: unknown) => void) => on("tracer:state", (s) => cb(s)),
   onHidden: (cb: () => void) => on("tracer:hidden", () => cb()),
   onShown: (cb: () => void) => on("tracer:shown", () => cb()),

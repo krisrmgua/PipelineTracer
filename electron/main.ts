@@ -25,6 +25,7 @@ import { discoverPath } from "./shell";
 import { Store } from "./store";
 import { trayCapsulePng } from "./trayCapsule";
 import { UpdateChecker } from "./updateCheck";
+import { bundlePath, readSource, SourceUpdate } from "./sourceUpdate";
 import type { TracerState } from "./logic";
 
 const APP_ID = "com.kris.pipelinetracer";
@@ -40,6 +41,7 @@ let panel: BrowserWindow | null = null;
 let store: Store;
 let controller: Controller;
 let updates: UpdateChecker;
+let sourceUpdate: SourceUpdate | null = null;
 let lastTrayKey = "";
 
 let panelAddress = "";
@@ -150,7 +152,26 @@ function togglePanel(): void {
 }
 
 function panelState(): TracerState {
-  return { ...controller.snapshot(), updateAvailable: updates?.snapshot() ?? null };
+  const update = updates?.snapshot() ?? null;
+  return {
+    ...controller.snapshot(),
+    updateAvailable: update && { ...update, installable: sourceUpdate !== null },
+    updateProgress: sourceUpdate?.state ?? null,
+  };
+}
+
+/** Only an app built on this Mac from its own repository can rebuild itself. Packaged copies made elsewhere cannot. */
+function createSourceUpdate(): SourceUpdate | null {
+  const bundle = bundlePath(app.getPath("exe"));
+  const source = readSource(require("../package.json")); // eslint-disable-line @typescript-eslint/no-require-imports
+  if (!app.isPackaged || !isMac || !bundle || !source) return null;
+  return new SourceUpdate({
+    source,
+    bundle,
+    version: app.getVersion(),
+    dataDir: app.getPath("userData"),
+    scripts: path.join(__dirname, "..", "scripts", "macos"),
+  }, { quit: () => app.quit() }, () => broadcast());
 }
 
 function broadcast(): void {
@@ -258,6 +279,14 @@ function wireIpc(): void {
     updates?.dismiss();
   });
 
+  // Builds and installs the version the pill shows. Without a source build, opens its release page instead.
+  ipcMain.handle("tracer:installUpdate", () => {
+    const update = updates?.snapshot();
+    if (!update) return;
+    if (sourceUpdate) void sourceUpdate.run(update.version);
+    else void shell.openExternal(update.url);
+  });
+
   ipcMain.handle("tracer:setPrefs", (_e, input: Partial<Prefs>) => {
     const before = store.prefs;
     const after = store.setPrefs(input ?? {});
@@ -345,6 +374,7 @@ async function boot(): Promise<void> {
   store = new Store();
   controller = new Controller(store, broadcast);
   updates = new UpdateChecker("krisrmgua", "PipelineTracer", () => app.getVersion(), broadcast);
+  sourceUpdate = createSourceUpdate();
   applyLoginItem(store.prefs);
 
   tray = new Tray(await trayImage(0, 0, 0));
@@ -368,6 +398,8 @@ async function boot(): Promise<void> {
 
   wireIpc();
   panel = createPanel();
+  // Tells a waiting in-app update that this version started, so the old app is not put back.
+  panel.webContents.once("did-finish-load", () => sourceUpdate?.started());
 
   await discoverPath();
   controller.schedule();
@@ -386,6 +418,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on("before-quit", () => {
     controller?.stop();
     updates?.stop();
+    sourceUpdate?.stop();
   });
   // Tray app: stay alive with no windows.
   app.on("window-all-closed", () => {});
