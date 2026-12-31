@@ -86,8 +86,7 @@ export class SourceUpdate {
       const work = path.join(this.dir, "work");
       await this.compile(version, work);
       this.set({ state: "installing", version });
-      const script = fs.readFileSync(path.join(this.options.scripts, "update-swap.sh"), "utf8");
-      const swap = spawn("/bin/bash", ["-c", script, "update-swap", String(process.pid), path.join(work, APP_NAME),
+      const swap = spawn("/bin/bash", [this.script("update-swap.sh"), String(process.pid), path.join(work, APP_NAME),
         this.options.bundle, this.dir, version], { cwd: this.dir, env: this.env(), detached: true, stdio: "ignore" });
       await new Promise<void>((resolve, reject) => { swap.once("spawn", resolve); swap.once("error", reject); });
       swap.unref();
@@ -101,14 +100,24 @@ export class SourceUpdate {
     return { ...process.env, PATH: commandPath() };
   }
 
+  /**
+   * Copies a script out of the app bundle into the update folder and returns its path. bash can read a file on disk,
+   * but not one inside app.asar, so the text is copied with fs, which can read the archive.
+   */
+  private script(name: string): string {
+    fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 });
+    const target = path.join(this.dir, name);
+    fs.writeFileSync(target, fs.readFileSync(path.join(this.options.scripts, name), "utf8"), { mode: 0o600 });
+    return target;
+  }
+
   private async compile(version: string, work: string): Promise<void> {
     fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 });
-    const script = fs.readFileSync(path.join(this.options.scripts, "update-build.sh"), "utf8");
     const logFile = path.join(this.dir, "build.log");
     const log = fs.openSync(logFile, "w", 0o600);
     try {
       const code = await new Promise<number | null>((resolve, reject) => {
-        const child = this.build = spawn("/bin/bash", ["-c", script, "update-build", this.options.source.url, version, work,
+        const child = this.build = spawn("/bin/bash", [this.script("update-build.sh"), this.options.source.url, version, work,
           this.options.source.commit], { cwd: this.dir, env: this.env(), stdio: ["ignore", log, log], detached: true });
         const timer = setTimeout(() => this.stop(), BUILD_TIMEOUT_MS);
         child.once("error", (error) => { clearTimeout(timer); reject(error); });
