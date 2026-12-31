@@ -66,6 +66,11 @@ function searchDirs(): string[] {
   return out;
 }
 
+/** PATH for tools the app starts itself (git, npm), with the login shell's folders and the usual install folders. */
+export function commandPath(): string {
+  return searchDirs().join(path.delimiter);
+}
+
 function isExecutable(file: string): boolean {
   try {
     if (!fs.statSync(file).isFile()) return false;

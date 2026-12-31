@@ -63,6 +63,7 @@ import {
 } from "./logic";
 import { appIconPng, runningGleam, trayIconPng } from "./icons";
 import { merge } from "./model";
+import { bundlePath, readSource } from "./sourceUpdate";
 
 const checks: Array<[string, () => void | Promise<void>]> = [];
 const check = (name: string, fn: () => void | Promise<void>) => checks.push([name, fn]);
@@ -641,6 +642,24 @@ check("isNewer compares GitHub tags for the update pill", async () => {
   assert.equal(isNewer("0.3.32", "0.3.33"), false);
   assert.equal(isNewer("1.0.0", "0.9.9"), true);
   assert.equal(isNewer("not-a-version", "0.3.33"), false);
+});
+
+check("an in-app update reads its source only from a clean HTTPS, SSH or scp URL and a full commit", () => {
+  const commit = "d9a64763f0992e0a86612f1e6c41be1ca37856f2";
+  assert.deepEqual(readSource({ updateSource: "https://github.com/krisrmgua/PipelineTracer.git", updateCommit: commit }),
+    { url: "https://github.com/krisrmgua/PipelineTracer.git", commit });
+  assert.deepEqual(readSource({ updateSource: "git@github.com:krisrmgua/PipelineTracer.git", updateCommit: commit }),
+    { url: "git@github.com:krisrmgua/PipelineTracer.git", commit });
+  assert.equal(readSource({ updateSource: "https://user:secret@github.com/krisrmgua/PipelineTracer.git", updateCommit: commit }), null);
+  assert.equal(readSource({ updateSource: "https://github.com/krisrmgua/PipelineTracer.git", updateCommit: "main" }), null);
+  assert.equal(readSource({ updateSource: "https://github.com/krisrmgua/PipelineTracer.git" }), null);
+  assert.equal(readSource({}), null);
+});
+
+check("an in-app update only replaces a real .app bundle", () => {
+  assert.equal(bundlePath("/Users/kris/Applications/Pipeline Tracer.app/Contents/MacOS/Pipeline Tracer"),
+    "/Users/kris/Applications/Pipeline Tracer.app");
+  assert.equal(bundlePath("/Users/kris/git-repos/PipelineTracer/node_modules/electron/dist/electron"), null);
 });
 
 void (async () => {

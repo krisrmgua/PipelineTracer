@@ -91,6 +91,7 @@ export class Controller {
       cli: { glab: toolPath("glab"), gh: toolPath("gh") },
       notificationsSupported: notifier.notificationsSupported(),
       updateAvailable: null,
+      updateProgress: null,
     };
   }
 

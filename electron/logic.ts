@@ -1264,6 +1264,15 @@ export interface CliStatus {
 export interface AppUpdate {
   version: string;
   url: string;
+  /** True when this Mac can build and install the version itself (see sourceUpdate.ts). */
+  installable?: boolean;
+}
+
+/** An in-app update that is building or installing, or that failed. */
+export interface UpdateProgress {
+  state: "building" | "installing" | "failed";
+  version: string;
+  message?: string;
 }
 
 /** Everything the panel renders, pushed from the main process on each change. */
@@ -1287,6 +1296,8 @@ export interface TracerState {
   notificationsSupported: boolean;
   /** Null when current, unknown, or dismissed for this session. */
   updateAvailable: AppUpdate | null;
+  /** Set while an in-app update builds or installs, and after one fails. */
+  updateProgress: UpdateProgress | null;
 }
 
 export interface MrDetail {

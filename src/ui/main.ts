@@ -60,6 +60,7 @@ interface TracerAPI {
   hide: () => Promise<void>;
   quit: () => Promise<void>;
   dismissUpdate: () => Promise<void>;
+  installUpdate: () => Promise<void>;
   onState: (cb: (state: TracerState) => void) => () => void;
   onHidden: (cb: () => void) => () => void;
   onShown: (cb: () => void) => () => void;
@@ -1006,7 +1007,21 @@ function renderFoot(s: TracerState | null): string {
 
 function renderUpdate(s: TracerState | null): string {
   const update = s?.updateAvailable;
+  const progress = s?.updateProgress;
+  if (progress && progress.state !== "failed") {
+    const label = progress.state === "building" ? `Building v${progress.version}…` : `Installing v${progress.version}…`;
+    return `<div class="update-pill"><span class="update-open">${esc(label)}</span></div>`;
+  }
   if (!update) return "";
+  if (update.installable) {
+    const failed = progress?.state === "failed";
+    const label = failed ? "Update failed. Try again" : `Update to v${update.version}`;
+    const title = failed ? progress?.message ?? "The update failed." : "Build this version and restart the app";
+    return `<div class="update-pill">
+    <button type="button" class="update-open" data-act="install-update" title="${esc(title)}">${esc(label)}</button>
+    <button type="button" class="dismiss" data-act="dismiss-update" title="Dismiss">×</button>
+  </div>`;
+  }
   return `<div class="update-pill">
     <button type="button" class="update-open" data-act="open-update" data-url="${esc(update.url)}" title="Open the new version">
       v${esc(update.version)} available
@@ -1520,6 +1535,9 @@ async function act(name: string, el: HTMLElement): Promise<void> {
       return;
     case "dismiss-update":
       void call(tracer.dismissUpdate());
+      return;
+    case "install-update":
+      void call(tracer.installUpdate());
       return;
     case "copy-log":
       void call(tracer.copy(ui.logText));
