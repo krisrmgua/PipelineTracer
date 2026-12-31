@@ -1005,28 +1005,29 @@ function renderFoot(s: TracerState | null): string {
   return `<span>${esc(ver + updated)}</span><span>${esc(counts)}</span>`;
 }
 
+/** Same banner as the Cadence app: icon, title, one line of detail, and one action. */
 function renderUpdate(s: TracerState | null): string {
   const update = s?.updateAvailable;
   const progress = s?.updateProgress;
-  if (progress && progress.state !== "failed") {
-    const label = progress.state === "building" ? `Building v${progress.version}…` : `Installing v${progress.version}…`;
-    return `<div class="update-pill"><span class="update-open">${esc(label)}</span></div>`;
-  }
-  if (!update) return "";
-  if (update.installable) {
-    const failed = progress?.state === "failed";
-    const label = failed ? "Update failed. Try again" : `Update to v${update.version}`;
-    const title = failed ? progress?.message ?? "The update failed." : "Build this version and restart the app";
-    return `<div class="update-pill">
-    <button type="button" class="update-open" data-act="install-update" title="${esc(title)}">${esc(label)}</button>
-    <button type="button" class="dismiss" data-act="dismiss-update" title="Dismiss">×</button>
-  </div>`;
-  }
-  return `<div class="update-pill">
-    <button type="button" class="update-open" data-act="open-update" data-url="${esc(update.url)}" title="Open the new version">
-      v${esc(update.version)} available
-    </button>
-    <button type="button" class="dismiss" data-act="dismiss-update" title="Dismiss">×</button>
+  const working = !!progress && progress.state !== "failed";
+  const failed = progress?.state === "failed";
+  if (!update && !working) return "";
+  const version = update?.version ?? progress?.version ?? "";
+  const title = working ? `Updating to ${esc(progress!.version)}` : failed ? "Update failed" : "Update available";
+  const detail = failed ? (progress?.message ?? "The update failed.")
+    : progress?.state === "building" ? "Building the new version. Pipeline Tracer keeps running."
+    : progress?.state === "installing" ? "Ready. Pipeline Tracer reopens when it is done."
+    : update?.installable ? `Version ${version} is ready. Pipeline Tracer reopens when it is done.`
+    : `Version ${version} is ready. Open the release to update.`;
+  const action = working ? ""
+    : update?.installable ? `<button type="button" class="update-action" data-act="install-update">${failed ? "Try again" : "Update"}</button>`
+    : `<button type="button" class="update-action" data-act="open-update" data-url="${esc(update?.url ?? "")}">Open release</button>`;
+  const dismiss = working ? "" : `<button type="button" class="dismiss" data-act="dismiss-update" title="Dismiss">×</button>`;
+  return `<div class="update-banner" role="status">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v7M8.5 12.5 12 16l3.5-3.5"/></svg>
+    <span><strong>${title}</strong><small>${esc(detail)}</small></span>
+    ${action}
+    ${dismiss}
   </div>`;
 }
 
