@@ -63,7 +63,7 @@ import {
 } from "./logic";
 import { appIconPng, runningGleam, trayIconPng } from "./icons";
 import { merge } from "./model";
-import { bundlePath, readSource } from "./sourceUpdate";
+import { bundlePath, readSource, SourceUpdate } from "./sourceUpdate";
 
 const checks: Array<[string, () => void | Promise<void>]> = [];
 const check = (name: string, fn: () => void | Promise<void>) => checks.push([name, fn]);
@@ -654,6 +654,30 @@ check("an in-app update reads its source only from a clean HTTPS, SSH or scp URL
   assert.equal(readSource({ updateSource: "https://github.com/krisrmgua/PipelineTracer.git", updateCommit: "main" }), null);
   assert.equal(readSource({ updateSource: "https://github.com/krisrmgua/PipelineTracer.git" }), null);
   assert.equal(readSource({}), null);
+});
+
+check("an unwritable app folder gives recovery steps before the update builds", async () => {
+  const fs = (await import("node:fs")).default;
+  const access = fs.accessSync;
+  try {
+    for (const code of ["EACCES", "EPERM", "EROFS", "ENOENT"]) {
+      fs.accessSync = () => { throw Object.assign(new Error(code + " /private/path"), { code }); };
+      const update = new SourceUpdate({
+        source: { url: "https://example.org/app.git", commit: "a".repeat(40) },
+        bundle: "/private/path/Pipeline Tracer.app", version: "1.0.0", scripts: "", dataDir: "",
+      }, { quit: () => assert.fail("unexpected quit") }, () => {});
+      await update.run("1.0.1");
+      const state = update.state;
+      assert.ok(state?.state === "failed");
+      if (code === "ENOENT") assert.match(state.message!, /ENOENT/);
+      else {
+        assert.match(state.message!, /Applications in your home folder/);
+        assert.doesNotMatch(state.message!, /EACCES|EPERM|EROFS|private/);
+      }
+    }
+  } finally {
+    fs.accessSync = access;
+  }
 });
 
 check("an in-app update only replaces a real .app bundle", () => {

@@ -82,7 +82,15 @@ export class SourceUpdate {
     if (this.current && this.current.state !== "failed") return;
     this.set({ state: "building", version });
     try {
-      fs.accessSync(path.dirname(this.options.bundle), fs.constants.W_OK);
+      try {
+        fs.accessSync(path.dirname(this.options.bundle), fs.constants.W_OK);
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === "EACCES" || code === "EPERM" || code === "EROFS") {
+          throw new Error("Pipeline Tracer can’t write to its folder. Move the app to Applications in your home folder, reopen it, and try again.");
+        }
+        throw error;
+      }
       const work = path.join(this.dir, "work");
       await this.compile(version, work);
       this.set({ state: "installing", version });
